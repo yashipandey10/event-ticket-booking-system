@@ -6,11 +6,11 @@ This is the approved target design. [Requirements](requirements.md) tracks imple
 
 Use a single Git repository and npm workspace lockfile.
 
-| Location | Responsibility |
-| --- | --- |
-| `apps/api` | Node.js, Express, and TypeScript. Organize `auth`, `events`, and `bookings` by feature. Use Zod at the HTTP boundary and Mongoose for persistence. |
-| `apps/web` | React, TypeScript, and Vite. Use semantic HTML5, CSS3, and Tailwind CSS. Organize session, customer, and admin flows by feature, with a small authenticated API client and shared UI controls where useful. |
-| Repository root | Workspace scripts, ESLint and Prettier, GitHub Actions, Playwright journeys, documentation, and original AI session exports. |
+| Location        | Responsibility                                                                                                                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/api`      | Node.js, Express, and TypeScript. Organize `auth`, `events`, and `bookings` by feature. Use Zod at the HTTP boundary and Mongoose for persistence.                                                          |
+| `apps/web`      | React, TypeScript, and Vite. Use semantic HTML5, CSS3, and Tailwind CSS. Organize session, customer, and admin flows by feature, with a small authenticated API client and shared UI controls where useful. |
+| Repository root | Workspace scripts, ESLint and Prettier, GitHub Actions, Playwright journeys, documentation, and original AI session exports.                                                                                |
 
 Express handlers translate validated requests and domain errors to HTTP responses. Feature logic owns authorization checks and write invariants; Mongoose models define documents and indexes. Keep the Express app separable from the HTTP listener so Supertest can exercise the real routes. Avoid a generic repository layer or a global client state framework unless a concrete need arises.
 
@@ -18,11 +18,11 @@ The browser sends a JWT bearer token from session storage. The API checks the si
 
 ## MongoDB model
 
-| Collection | Fields | Indexes |
-| --- | --- | --- |
-| `users` | `_id`, `emailNormalized`, `passwordHash`, `role` (`customer` or `admin`), creation/update timestamps | Unique `emailNormalized`. |
-| `events` | `_id`, `code`, `name`, `venue`, `category`, `startsAt`, `ticketPriceMinor`, `availableSeats`, creation/update timestamps | Unique normalized `code`; `(startsAt, _id)` for stable upcoming ordering. |
-| `bookings` | `_id`, `userId`, `eventId`, `tickets`, `unitPriceMinor`, `totalPriceMinor`, `bookedAt`, `status` (`confirmed` or `cancelled`), optional `cancelledAt` | `(userId, bookedAt, _id)` for history; `eventId` for deletion checks. |
+| Collection | Fields                                                                                                                                                | Indexes                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `users`    | `_id`, `emailNormalized`, `passwordHash`, `role` (`customer` or `admin`), creation/update timestamps                                                  | Unique `emailNormalized`.                                                 |
+| `events`   | `_id`, `code`, `name`, `venue`, `category`, `startsAt`, `ticketPriceMinor`, `availableSeats`, creation/update timestamps                              | Unique normalized `code`; `(startsAt, _id)` for stable upcoming ordering. |
+| `bookings` | `_id`, `userId`, `eventId`, `tickets`, `unitPriceMinor`, `totalPriceMinor`, `bookedAt`, `status` (`confirmed` or `cancelled`), optional `cancelledAt` | `(userId, bookedAt, _id)` for history; `eventId` for deletion checks.     |
 
 Store dates as UTC instants and INR amounts as integer paise. Prices and initial seats can be zero. Require safe integers and guard calculated totals and inventory increments. Wait for unique indexes to be ready before testing or accepting writes; application-side duplicate checks alone cannot resolve concurrent writes. API responses never serialize password hashes.
 
