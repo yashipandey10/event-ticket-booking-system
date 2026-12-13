@@ -13,7 +13,7 @@ async function startServer() {
     );
   }
 
-  createApp().listen(port, (error) => {
+  createApp({ connection: mongoose.connection }).listen(port, (error) => {
     if (error) {
       console.error(`Could not listen on port ${port}: ${error.message}`);
       process.exitCode = 1;

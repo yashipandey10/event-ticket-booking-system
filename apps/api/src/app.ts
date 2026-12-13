@@ -1,7 +1,31 @@
-import express from 'express';
+import express, { type ErrorRequestHandler } from 'express';
+import type { Connection } from 'mongoose';
+import { createAuthRouter } from './auth/routes';
+import { getUsers } from './auth/user';
 
-export function createApp() {
+const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'type' in error &&
+    error.type === 'entity.parse.failed'
+  ) {
+    res.status(400).json({ error: 'Invalid JSON request body' });
+    return;
+  }
+
+  res.status(500).json({ error: 'Internal server error' });
+};
+
+export function createApp({ connection }: { connection: Connection }) {
   const app = express();
   app.use(express.json());
+  app.use('/api/auth', createAuthRouter(getUsers(connection)));
+  app.use(handleError);
   return app;
 }
