@@ -34,7 +34,19 @@ test('customer registers, finds an event, books and cancels with live inventory'
   await page.goto('/bookings');
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await page.getByRole('link', { name: 'Create account' }).click();
+
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(
+    page.getByRole('heading', { name: 'Create account' }),
+  ).toBeVisible();
+
   await fillCredentials(page, visitor);
+
+  await expect(page.getByLabel('Email address')).toHaveValue(visitor.email);
+  await expect(page.getByLabel('Password', { exact: true })).toHaveValue(
+    visitor.password,
+  );
+
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(
     page.getByText('Account created. You can now sign in.'),
