@@ -1,1 +1,239 @@
 @import 'tailwindcss';
+
+@theme {
+  --color-ink: #19162e;
+  --color-muted: #5e596d;
+  --color-paper: #f8f7fb;
+  --color-brand: #5932bc;
+  --color-brand-deep: #45239b;
+  --color-line: #e2dee9;
+  --color-peach: #ffc399;
+  --font-sans: Inter, 'Segoe UI', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    margin: 0;
+  }
+  a {
+    text-underline-offset: 0.22em;
+  }
+  svg {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+  }
+  :focus-visible {
+    outline: 3px solid #946bff;
+    outline-offset: 4px;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 750;
+    letter-spacing: -0.035em;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: min(100% - 2rem, 75rem);
+    margin-inline: auto;
+  }
+  .page {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: clamp(1.5rem, 4vw, 3rem) 4rem;
+  }
+  .page-heading {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+  }
+  .page-heading h1 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    line-height: 1.02;
+  }
+  .page-heading p,
+  .subtle {
+    color: var(--color-muted);
+  }
+  .eyebrow {
+    color: var(--color-brand-deep);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-weight: 800;
+  }
+  .surface {
+    border: 1px solid var(--color-line);
+    border-radius: 1.15rem;
+    background: white;
+  }
+  .action-panel {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1rem, 3vw, 1.6rem);
+    border-top: 3px solid var(--color-brand);
+  }
+  .action-panel h2 {
+    font-size: 1.5rem;
+  }
+  .button {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.58rem 0.95rem;
+    min-height: 2.65rem;
+    border: 1px solid transparent;
+    border-radius: 0.68rem;
+    font-size: 0.9rem;
+    font-weight: 720;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+  .button--primary {
+    background: var(--color-brand);
+    color: white;
+  }
+  .button--primary:hover:not(:disabled) {
+    background: var(--color-brand-deep);
+  }
+  .button--secondary {
+    background: white;
+    color: var(--color-ink);
+    border-color: var(--color-line);
+  }
+  .button--secondary:hover:not(:disabled) {
+    border-color: var(--color-brand);
+  }
+  .button--danger {
+    background: #a31f45;
+    color: white;
+  }
+  .button:disabled {
+    color: #635b70;
+    background: #ede9f2;
+    border-color: #ede9f2;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+  }
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .field label {
+    font-weight: 700;
+    font-size: 0.84rem;
+  }
+  .field input,
+  .field select {
+    min-height: 2.8rem;
+    padding: 0.58rem 0.7rem;
+    border: 1px solid #c9c3d5;
+    border-radius: 0.62rem;
+    background: white;
+    width: 100%;
+    min-width: 0;
+  }
+  .field input[aria-invalid='true'] {
+    border-color: #a31f45;
+  }
+  .field-error {
+    color: #9b183f;
+    font-size: 0.83rem;
+  }
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0.85rem;
+  }
+  .notice {
+    border: 1px solid #d9c9f6;
+    background: #f2ebff;
+    color: #41247b;
+    padding: 0.72rem 0.95rem;
+    border-radius: 0.7rem;
+    font-size: 0.9rem;
+  }
+  .notice--success {
+    background: #e7f7ec;
+    color: #155237;
+    border-color: #bce6cc;
+  }
+  .notice--error {
+    background: #fff0f3;
+    color: #8c183a;
+    border-color: #f4c9d6;
+  }
+  .empty-state {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.6rem;
+    padding: 3rem 1rem;
+    background: white;
+    border: 1px dashed #c6bbd9;
+    border-radius: 1rem;
+  }
+  .empty-state__icon {
+    display: grid;
+    place-items: center;
+    background: #eee7ff;
+    color: var(--color-brand);
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.8rem;
+  }
+  .empty-state h2 {
+    font-size: 1.35rem;
+  }
+  .empty-state p {
+    color: var(--color-muted);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    border-radius: 999px;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.74rem;
+    font-weight: 750;
+    background: #ece6fa;
+    color: #4b2c90;
+  }
+  .pill--good {
+    background: #e2f4e9;
+    color: #1a5938;
+  }
+  .pill--closed {
+    background: #f1edf3;
+    color: #5e4f67;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
