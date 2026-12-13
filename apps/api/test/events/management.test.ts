@@ -119,3 +119,27 @@ test('concurrent valid additions both apply without losing seats, and an overflo
     availableSeats: availableSeats + 5,
   });
 });
+
+test('an addition cannot consume the numeric capacity needed to restore booked seats', async () => {
+  const response = await backend.app
+    .post(`/api/events/${id}/book`)
+    .set('Authorization', backend.customer)
+    .send({ tickets: 1 })
+    .expect(201);
+
+  await addSeats()
+    .send({ seats: Number.MAX_SAFE_INTEGER - 4 })
+    .expect(409);
+  await addSeats()
+    .send({ seats: Number.MAX_SAFE_INTEGER - 5 })
+    .expect(200);
+  await backend.app
+    .post(`/api/bookings/${response.body.booking.id}/cancel`)
+    .set('Authorization', backend.customer)
+    .expect(200);
+  expect(
+    await backend.connection
+      .collection('events')
+      .findOne({ code: details.code }),
+  ).toMatchObject({ availableSeats: Number.MAX_SAFE_INTEGER });
+});
