@@ -38,6 +38,23 @@ The fixture still starts a fresh replica set on an available local port. It does
 
 `npm run coverage` writes JSON test reports, LCOV, and coverage summaries under `apps/api/coverage/` and `apps/web/coverage/`. M1 reports measure the foundation only; application rule coverage will grow with later TDD cycles. Reviewed final reports can be saved under `docs/evidence/`.
 
+## Continuous integration
+
+[CI](.github/workflows/ci.yml) is configured for pushes to `main` and pull requests targeting `main`. It runs on Ubuntu 24.04 with Node pinned by `.nvmrc`, and caches npm downloads using the root lockfile. To run the same quality commands locally:
+
+```sh
+npm ci
+npm run format:check
+npm run lint
+npm run typecheck
+npm run coverage
+npm run build
+```
+
+`npm run coverage` runs Jest and Vitest once each and produces both test and coverage reports. The test step has a 12-minute limit, including the first download of the pinned Linux `mongod` from `fastdl.mongodb.org`. The existing fixture starts its own loopback replica set using temporary data; CI needs no database credentials or system-binary override.
+
+When tests run, CI attempts to upload the available reports as `test-and-coverage-reports`, including after test failures. Mandatory commands fail the job on a nonzero exit. Reports are retained for 14 days. Hosted workflow and artifact verification are pending the first approved run.
+
 ## Run locally
 
 1. Start a local MongoDB instance (use a replica set when working on transaction-backed features). Copy [`apps/api/.env.example`](apps/api/.env.example) to `apps/api/.env`. Set `MONGODB_URI` if the local example does not match your setup.
@@ -51,7 +68,7 @@ npm run build
 npm run start --workspace=apps/api
 ```
 
-In another terminal, `npm run preview --workspace=apps/web` serves the built frontend. This is a local preview; deployment configuration and GitHub Actions are outside M1.
+In another terminal, `npm run preview --workspace=apps/web` serves the built frontend as a local preview. The CI workflow does not deploy it.
 
 | Variable           | Workspace | Purpose                                                                                            |
 | ------------------ | --------- | -------------------------------------------------------------------------------------------------- |

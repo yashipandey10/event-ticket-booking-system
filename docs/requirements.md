@@ -136,3 +136,9 @@ Each testable behavior has its own RED and GREEN review and commit approvals. Re
 - The coverage run generated JSON test reports, LCOV, and coverage summaries in the two workspace `coverage/` directories. The initial infrastructure line-coverage results were 16.66% for the API and 20% for the web; they do not measure business-rule coverage.
 - A Linux x64/glibc-targeted `npm ci --ignore-scripts` from the same manifests and lockfile resolved the Linux native dependencies for Vite, Tailwind, and Lightning CSS. Running tests and builds on an actual Linux runner remains part of M2.
 - Dependency review applied the compatible `babel-plugin-istanbul` patch (`8.0.0` to `8.0.2`) in the lockfile. `npm audit --omit=dev` found no advisories. The full audit still reported 18 moderate entries through Jest's development dependency tree (`glob` and `minimatch`); npm offered no remaining in-range fix. Recheck when compatible upstream releases are available.
+
+### M2 verification notes
+
+- [The CI workflow](../.github/workflows/ci.yml) defines the checks for CI-01 through CI-03. It runs the existing isolated replica-set fixture for QA-03 and generates both workspaces' test and coverage reports in one pass. Playwright remains pending executable end-to-end journeys.
+- `actionlint` 1.7.12 passed locally. On Windows with the documented MongoDB executable override, the workflow's install, formatting, lint, type check, coverage run (two Jest tests and one Vitest test), and builds passed. The pinned Ubuntu 24.04 x64 MongoDB archive responded successfully to an availability check; it has not been executed on a hosted runner.
+- CI-01 through CI-03 remain open until an approved remote run and its artifact are observed. Add the run and artifact links here after verification.
