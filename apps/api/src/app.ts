@@ -3,6 +3,7 @@ import type { Connection } from 'mongoose';
 import { requireAuthentication } from './auth/authentication';
 import { createAuthRouter } from './auth/routes';
 import { getUsers } from './auth/user';
+import { createBookingsRouter } from './bookings/routes';
 import { createEventsRouter } from './events/routes';
 import { HttpError } from './http/errors';
 
@@ -42,16 +43,11 @@ export function createApp({
 }) {
   const app = express();
   const users = getUsers(connection);
+  const authenticate = requireAuthentication(users, jwtSecret);
   app.use(express.json());
   app.use('/api/auth', createAuthRouter(users, jwtSecret));
-  app.use(
-    '/api/events',
-    createEventsRouter(
-      connection,
-      requireAuthentication(users, jwtSecret),
-      now,
-    ),
-  );
+  app.use('/api/events', createEventsRouter(connection, authenticate, now));
+  app.use('/api/bookings', createBookingsRouter(connection, authenticate));
   app.use(handleError);
   return app;
 }
