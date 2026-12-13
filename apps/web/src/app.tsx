@@ -10,6 +10,7 @@ import { AuthPage } from './auth/auth-page';
 import { SessionProvider, useSession } from './auth/session';
 import { Layout } from './ui/layout';
 import { Notice } from './ui/feedback';
+import { DiscoveryPage } from './events/discovery-page';
 
 function Protected({ admin = false }: { admin?: boolean }) {
   const { session } = useSession();
@@ -43,14 +44,7 @@ export function App() {
               element={<AuthPage key="register" register />}
             />
             <Route element={<Protected />}>
-              <Route
-                index
-                element={
-                  <div className="wrap page">
-                    <h1>Discover events</h1>
-                  </div>
-                }
-              />
+              <Route index element={<DiscoveryPage />} />
               <Route
                 path="bookings"
                 element={
