@@ -30,6 +30,18 @@ export function toPaise(text: string) {
   return paise <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(paise) : undefined;
 }
 
+export function rupeesField(paise: number) {
+  const value = BigInt(paise);
+  return `${value / 100n}.${(value % 100n).toString().padStart(2, '0')}`;
+}
+
+export function localDateTime(instant: string) {
+  const date = new Date(instant);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 23);
+}
+
 export function displayDate(instant: string) {
   return dateAndTime.format(new Date(instant));
 }

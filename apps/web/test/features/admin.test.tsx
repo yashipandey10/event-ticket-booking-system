@@ -89,16 +89,12 @@ test('validates positive whole seat additions and refreshes inventory', async ()
     await screen.findByRole('button', { name: 'Add seats to Late Night Jazz' }),
   );
   change('Seats to add', '0');
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Add seats', exact: true }),
-  );
+  fireEvent.click(screen.getByRole('button', { name: 'Add seats' }));
   expect(screen.getByLabelText('Seats to add')).toHaveAccessibleDescription(
     'Enter a positive whole number.',
   );
   change('Seats to add', '3');
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Add seats', exact: true }),
-  );
+  fireEvent.click(screen.getByRole('button', { name: 'Add seats' }));
   expect(await screen.findByText('Seats added.')).toBeInTheDocument();
   expect(await screen.findByText('8 seats available')).toBeInTheDocument();
   expect(

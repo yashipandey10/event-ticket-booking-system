@@ -12,6 +12,7 @@ import { Layout } from './ui/layout';
 import { Notice } from './ui/feedback';
 import { DiscoveryPage } from './events/discovery-page';
 import { HistoryPage } from './bookings/history-page';
+import { AdminPage } from './admin/admin-page';
 
 function Protected({ admin = false }: { admin?: boolean }) {
   const { session } = useSession();
@@ -49,14 +50,7 @@ export function App() {
               <Route path="bookings" element={<HistoryPage />} />
             </Route>
             <Route element={<Protected admin />}>
-              <Route
-                path="admin"
-                element={
-                  <div className="wrap page">
-                    <h1>Manage events</h1>
-                  </div>
-                }
-              />
+              <Route path="admin" element={<AdminPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

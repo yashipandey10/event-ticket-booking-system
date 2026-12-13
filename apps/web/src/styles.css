@@ -397,6 +397,15 @@
 }
 
 @layer components {
+  .seat-field {
+    max-width: 13rem;
+  }
+  .admin-delete:not(:disabled) {
+    color: #9b183f;
+  }
+  .admin-actions {
+    justify-content: flex-start;
+  }
   .inline-link {
     text-decoration: underline;
     font-weight: 700;
