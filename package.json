@@ -17,11 +17,13 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm test --workspaces",
+    "test:e2e": "playwright test",
     "coverage": "npm run coverage --workspaces",
     "build": "npm run build --workspaces"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
     "concurrently": "10.1.0",
     "eslint": "10.17.0",
     "prettier": "3.10.2",
