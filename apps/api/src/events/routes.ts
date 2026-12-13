@@ -5,6 +5,7 @@ import { requireAdmin } from '../auth/authorization';
 import { publicBooking } from '../bookings/booking';
 import { reserveTickets } from '../bookings/reservation';
 import { HttpError, objectId, parseInput } from '../http/errors';
+import { deleteUnbookedEvent } from './deletion';
 import { getEvents, publicEvent } from './event';
 import { eventDetails, eventSearch, newEvent, seatAddition } from './input';
 
@@ -138,6 +139,12 @@ export function createEventsRouter(
       now,
     );
     res.status(201).json({ booking: publicBooking(booking) });
+  });
+
+  router.delete('/:id', requireAdmin, async (req, res) => {
+    const id = parseInput(objectId, req.params.id);
+    await deleteUnbookedEvent(connection, id);
+    res.status(204).end();
   });
 
   return router;
