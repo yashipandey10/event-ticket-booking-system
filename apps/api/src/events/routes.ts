@@ -1,11 +1,15 @@
 import { Router, type RequestHandler } from 'express';
-import { mongo } from 'mongoose';
+import { mongo, type Connection } from 'mongoose';
+import { z } from 'zod';
 import { requireAdmin } from '../auth/authorization';
+import { publicBooking } from '../bookings/booking';
+import { reserveTickets } from '../bookings/reservation';
 import { HttpError, objectId, parseInput } from '../http/errors';
-import { publicEvent, type getEvents } from './event';
+import { getEvents, publicEvent } from './event';
 import { eventDetails, eventSearch, newEvent, seatAddition } from './input';
 
 const eventOrder = { startsAt: 1, _id: 1 } as const;
+const bookingInput = z.strictObject({ tickets: z.int().positive() });
 
 function literalPattern(value: string, exact = false) {
   const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -24,11 +28,12 @@ async function withUniqueCode<T>(write: Promise<T>) {
 }
 
 export function createEventsRouter(
-  events: ReturnType<typeof getEvents>,
+  connection: Connection,
   authenticate: RequestHandler,
   now: () => Date,
 ) {
   const router = Router();
+  const events = getEvents(connection);
   router.use(authenticate);
 
   router.post('/', requireAdmin, async (req, res) => {
@@ -119,6 +124,20 @@ export function createEventsRouter(
       );
     }
     res.json({ event: publicEvent(event) });
+  });
+
+  router.post('/:id/book', async (req, res) => {
+    if (!req.auth) throw new HttpError(401, 'Authentication required');
+    const eventId = parseInput(objectId, req.params.id);
+    const { tickets } = parseInput(bookingInput, req.body);
+    const booking = await reserveTickets(
+      connection,
+      eventId,
+      req.auth.id,
+      tickets,
+      now,
+    );
+    res.status(201).json({ booking: publicBooking(booking) });
   });
 
   return router;

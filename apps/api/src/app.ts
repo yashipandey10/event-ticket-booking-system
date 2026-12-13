@@ -3,7 +3,6 @@ import type { Connection } from 'mongoose';
 import { requireAuthentication } from './auth/authentication';
 import { createAuthRouter } from './auth/routes';
 import { getUsers } from './auth/user';
-import { getEvents } from './events/event';
 import { createEventsRouter } from './events/routes';
 import { HttpError } from './http/errors';
 
@@ -48,7 +47,7 @@ export function createApp({
   app.use(
     '/api/events',
     createEventsRouter(
-      getEvents(connection),
+      connection,
       requireAuthentication(users, jwtSecret),
       now,
     ),
