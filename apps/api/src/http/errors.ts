@@ -1,4 +1,8 @@
-import type { ZodType } from 'zod';
+import { z, type ZodType } from 'zod';
+
+export const objectId = z
+  .string()
+  .regex(/^[\da-f]{24}$/i, 'Invalid resource ID');
 
 export class HttpError extends Error {
   constructor(

@@ -19,6 +19,8 @@ export const newEvent = eventDetails.extend({
   availableSeats: nonnegativeInteger,
 });
 
+export const seatAddition = z.strictObject({ seats: z.int().positive() });
+
 const priceQuery = z
   .string()
   .regex(/^\d{1,16}$/)

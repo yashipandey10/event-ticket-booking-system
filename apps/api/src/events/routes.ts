@@ -1,15 +1,26 @@
 import { Router, type RequestHandler } from 'express';
 import { mongo } from 'mongoose';
 import { requireAdmin } from '../auth/authorization';
-import { HttpError, parseInput } from '../http/errors';
+import { HttpError, objectId, parseInput } from '../http/errors';
 import { publicEvent, type getEvents } from './event';
-import { eventSearch, newEvent } from './input';
+import { eventDetails, eventSearch, newEvent, seatAddition } from './input';
 
 const eventOrder = { startsAt: 1, _id: 1 } as const;
 
 function literalPattern(value: string, exact = false) {
   const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return new RegExp(exact ? `^${escaped}$` : escaped, 'i');
+}
+
+async function withUniqueCode<T>(write: Promise<T>) {
+  try {
+    return await write;
+  } catch (error) {
+    if (error instanceof mongo.MongoServerError && error.code === 11000) {
+      throw new HttpError(409, 'Event code is already used');
+    }
+    throw error;
+  }
 }
 
 export function createEventsRouter(
@@ -23,15 +34,8 @@ export function createEventsRouter(
   router.post('/', requireAdmin, async (req, res) => {
     const input = parseInput(newEvent, req.body);
     await events.init();
-    try {
-      const event = await events.create(input);
-      res.status(201).json({ event: publicEvent(event) });
-    } catch (error) {
-      if (error instanceof mongo.MongoServerError && error.code === 11000) {
-        throw new HttpError(409, 'Event code is already used');
-      }
-      throw error;
-    }
+    const event = await withUniqueCode(events.create(input));
+    res.status(201).json({ event: publicEvent(event) });
   });
 
   router.get('/', async (_req, res) => {
@@ -64,6 +68,57 @@ export function createEventsRouter(
       .sort(eventOrder)
       .lean();
     res.json({ events: matches.map(publicEvent) });
+  });
+
+  router.put('/:id', requireAdmin, async (req, res) => {
+    const id = parseInput(objectId, req.params.id);
+    const details = parseInput(eventDetails, req.body);
+    await events.init();
+
+    const time = now();
+    // A started event can retain its time but cannot be rescheduled.
+    const currentStart =
+      details.startsAt > time ? { $gt: time } : details.startsAt;
+    const event = await withUniqueCode(
+      events
+        .findOneAndUpdate(
+          { _id: id, startsAt: currentStart },
+          { $set: details },
+          { returnDocument: 'after' },
+        )
+        .exec(),
+    );
+
+    if (!event) {
+      if (!(await events.exists({ _id: id })))
+        throw new HttpError(404, 'Event not found');
+      throw new HttpError(
+        409,
+        'Both start times must be in the future to reschedule',
+      );
+    }
+    res.json({ event: publicEvent(event) });
+  });
+
+  router.post('/:id/add-seats', requireAdmin, async (req, res) => {
+    const id = parseInput(objectId, req.params.id);
+    const { seats } = parseInput(seatAddition, req.body);
+    const event = await events
+      .findOneAndUpdate(
+        { _id: id, availableSeats: { $lte: Number.MAX_SAFE_INTEGER - seats } },
+        { $inc: { availableSeats: seats } },
+        { returnDocument: 'after' },
+      )
+      .exec();
+    if (!event) {
+      if (!(await events.exists({ _id: id })))
+        throw new HttpError(404, 'Event not found');
+      throw new HttpError(
+        409,
+        'Seat capacity would exceed the supported limit',
+      );
+    }
+    res.json({ event: publicEvent(event) });
   });
 
   return router;
