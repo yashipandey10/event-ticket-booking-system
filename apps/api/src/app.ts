@@ -1,11 +1,20 @@
 import express, { type ErrorRequestHandler } from 'express';
 import type { Connection } from 'mongoose';
+import { requireAuthentication } from './auth/authentication';
 import { createAuthRouter } from './auth/routes';
 import { getUsers } from './auth/user';
+import { getEvents } from './events/event';
+import { createEventsRouter } from './events/routes';
+import { HttpError } from './http/errors';
 
 const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
   if (res.headersSent) {
     next(error);
+    return;
+  }
+
+  if (error instanceof HttpError) {
+    res.status(error.status).json({ error: error.message });
     return;
   }
 
@@ -26,13 +35,24 @@ const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
 export function createApp({
   connection,
   jwtSecret,
+  now = () => new Date(),
 }: {
   connection: Connection;
   jwtSecret: string;
+  now?: () => Date;
 }) {
   const app = express();
+  const users = getUsers(connection);
   app.use(express.json());
-  app.use('/api/auth', createAuthRouter(getUsers(connection), jwtSecret));
+  app.use('/api/auth', createAuthRouter(users, jwtSecret));
+  app.use(
+    '/api/events',
+    createEventsRouter(
+      getEvents(connection),
+      requireAuthentication(users, jwtSecret),
+      now,
+    ),
+  );
   app.use(handleError);
   return app;
 }
