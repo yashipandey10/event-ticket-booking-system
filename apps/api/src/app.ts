@@ -47,7 +47,7 @@ export function createApp({
   app.use(express.json());
   app.use('/api/auth', createAuthRouter(users, jwtSecret));
   app.use('/api/events', createEventsRouter(connection, authenticate, now));
-  app.use('/api/bookings', createBookingsRouter(connection, authenticate));
+  app.use('/api/bookings', createBookingsRouter(connection, authenticate, now));
   app.use(handleError);
   return app;
 }
