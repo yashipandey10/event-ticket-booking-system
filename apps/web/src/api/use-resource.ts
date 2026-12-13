@@ -14,6 +14,13 @@ export function useResource<T>(url: string, params?: object) {
     error: '',
   });
   const reload = useCallback(() => setRevision((value) => value + 1), []);
+  const updateData = useCallback((update: (data: T) => T) => {
+    setState((previous) =>
+      previous.data === undefined
+        ? previous
+        : { ...previous, data: update(previous.data) },
+    );
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -36,5 +43,5 @@ export function useResource<T>(url: string, params?: object) {
     return () => controller.abort();
   }, [url, params, revision, request]);
 
-  return { ...state, reload };
+  return { ...state, reload, updateData };
 }

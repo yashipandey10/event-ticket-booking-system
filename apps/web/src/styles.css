@@ -401,6 +401,35 @@
     text-decoration: underline;
     font-weight: 700;
   }
+  .management-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .management-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.95rem 1.3rem;
+    padding: clamp(0.9rem, 3vw, 1.35rem);
+  }
+  .management-row__main {
+    flex: 1 1 18rem;
+    min-width: 0;
+    display: grid;
+    justify-items: start;
+    gap: 0.28rem;
+    overflow-wrap: anywhere;
+  }
+  .management-row__main h2 {
+    font-size: 1.25rem;
+  }
+  .management-row__main > .subtle,
+  .management-row__value p {
+    font-size: 0.81rem;
+  }
+  .management-row__value strong {
+    font-size: 1.12rem;
+  }
   .booking-totals {
     display: flex;
     flex-wrap: wrap;

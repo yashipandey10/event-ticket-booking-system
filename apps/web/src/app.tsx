@@ -11,6 +11,7 @@ import { SessionProvider, useSession } from './auth/session';
 import { Layout } from './ui/layout';
 import { Notice } from './ui/feedback';
 import { DiscoveryPage } from './events/discovery-page';
+import { HistoryPage } from './bookings/history-page';
 
 function Protected({ admin = false }: { admin?: boolean }) {
   const { session } = useSession();
@@ -45,14 +46,7 @@ export function App() {
             />
             <Route element={<Protected />}>
               <Route index element={<DiscoveryPage />} />
-              <Route
-                path="bookings"
-                element={
-                  <div className="wrap page">
-                    <h1>My bookings</h1>
-                  </div>
-                }
-              />
+              <Route path="bookings" element={<HistoryPage />} />
             </Route>
             <Route element={<Protected admin />}>
               <Route
