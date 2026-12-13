@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { operator, visitor } from './fixtures.mjs';
-
+/* global document, innerWidth */
 async function fillCredentials(page, account) {
   await page.getByLabel('Email address').fill(account.email);
   await page.getByLabel('Password', { exact: true }).fill(account.password);

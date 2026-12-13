@@ -9,6 +9,7 @@ import { getUsers } from '../apps/api/src/auth/user.ts';
 import { getEvents } from '../apps/api/src/events/event.ts';
 import { startTestDatabase } from '../apps/api/test/support/test-database.ts';
 import { demoEvents, operator } from './fixtures.mjs';
+import { URL } from 'node:url';
 
 const database = await startTestDatabase();
 let api;
