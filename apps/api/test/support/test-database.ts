@@ -18,8 +18,9 @@ export async function startTestDatabase() {
   }
 
   try {
-    await connection.openUri(replicaSet.getUri('event_tickets_test'));
-    return { connection, stop };
+    const uri = replicaSet.getUri('event_tickets_test');
+    await connection.openUri(uri);
+    return { connection, uri, stop };
   } catch (error) {
     await stop();
     throw error;
