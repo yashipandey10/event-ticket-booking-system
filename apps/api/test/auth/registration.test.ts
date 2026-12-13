@@ -72,6 +72,14 @@ test('rejects malformed JSON with a safe JSON error', async () => {
     .expect(400, { error: 'Invalid JSON request body' });
 });
 
+test('rejects an oversized request as a client error without echoing the body', async () => {
+  await request(app)
+    .post('/api/auth/register')
+    .send({ email: 'customer@example.test', password: 'a'.repeat(110 * 1024) })
+    .expect(413, { error: 'Request body is too large' });
+  expect(await database.connection.collection('users').countDocuments()).toBe(0);
+});
+
 test('the unique email index permits exactly one concurrent registration', async () => {
   const responses = await Promise.all(
     [' Customer@example.test ', 'CUSTOMER@example.test'].map((email) =>
