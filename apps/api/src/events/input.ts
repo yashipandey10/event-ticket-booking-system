@@ -18,3 +18,31 @@ export const eventDetails = z.strictObject({
 export const newEvent = eventDetails.extend({
   availableSeats: nonnegativeInteger,
 });
+
+const priceQuery = z
+  .string()
+  .regex(/^\d{1,16}$/)
+  .transform(Number)
+  .pipe(nonnegativeInteger);
+
+export const eventSearch = z
+  .strictObject({
+    name: text.optional(),
+    venue: text.optional(),
+    category: text.optional(),
+    from: dateTime.optional(),
+    to: dateTime.optional(),
+    minPriceMinor: priceQuery.optional(),
+    maxPriceMinor: priceQuery.optional(),
+  })
+  .refine(
+    ({ from, to }) => !from || !to || from <= to,
+    'Date range is reversed',
+  )
+  .refine(
+    ({ minPriceMinor, maxPriceMinor }) =>
+      minPriceMinor === undefined ||
+      maxPriceMinor === undefined ||
+      minPriceMinor <= maxPriceMinor,
+    'Price range is reversed',
+  );

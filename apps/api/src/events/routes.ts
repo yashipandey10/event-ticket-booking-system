@@ -3,7 +3,14 @@ import { mongo } from 'mongoose';
 import { requireAdmin } from '../auth/authorization';
 import { HttpError, parseInput } from '../http/errors';
 import { publicEvent, type getEvents } from './event';
-import { newEvent } from './input';
+import { eventSearch, newEvent } from './input';
+
+const eventOrder = { startsAt: 1, _id: 1 } as const;
+
+function literalPattern(value: string, exact = false) {
+  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(exact ? `^${escaped}$` : escaped, 'i');
+}
 
 export function createEventsRouter(
   events: ReturnType<typeof getEvents>,
@@ -30,9 +37,33 @@ export function createEventsRouter(
   router.get('/', async (_req, res) => {
     const upcoming = await events
       .find({ startsAt: { $gt: now() } })
-      .sort({ startsAt: 1, _id: 1 })
+      .sort(eventOrder)
       .lean();
     res.json({ events: upcoming.map(publicEvent) });
+  });
+
+  router.get('/search', async (req, res) => {
+    const { name, venue, category, from, to, minPriceMinor, maxPriceMinor } =
+      parseInput(eventSearch, req.query);
+    const price = {
+      ...(minPriceMinor !== undefined && { $gte: minPriceMinor }),
+      ...(maxPriceMinor !== undefined && { $lte: maxPriceMinor }),
+    };
+    const matches = await events
+      .find({
+        startsAt: {
+          $gt: now(),
+          ...(from && { $gte: from }),
+          ...(to && { $lte: to }),
+        },
+        ...(name && { name: literalPattern(name) }),
+        ...(venue && { venue: literalPattern(venue) }),
+        ...(category && { category: literalPattern(category, true) }),
+        ...(Object.keys(price).length > 0 && { ticketPriceMinor: price }),
+      })
+      .sort(eventOrder)
+      .lean();
+    res.json({ events: matches.map(publicEvent) });
   });
 
   return router;
