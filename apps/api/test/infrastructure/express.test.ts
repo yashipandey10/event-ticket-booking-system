@@ -4,7 +4,10 @@ import { createApp } from '../../src/app';
 
 test('Supertest can send JSON through the server-free Express app', async () => {
   const connection = mongoose.createConnection();
-  const app = createApp({ connection });
+  const app = createApp({
+    connection,
+    jwtSecret: randomBytes(32).toString('hex'),
+  });
   app.post('/fixture', (req, res) => {
     res.json(req.body);
   });
@@ -20,3 +23,4 @@ test('Supertest can send JSON through the server-free Express app', async () => 
     await connection.close();
   }
 });
+import { randomBytes } from 'node:crypto';

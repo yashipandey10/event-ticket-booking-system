@@ -3,7 +3,11 @@ import { createApp } from './app';
 import { readEnvironment } from './config/env';
 
 async function startServer() {
-  const { PORT: port, MONGODB_URI: mongoUri } = readEnvironment(process.env);
+  const {
+    PORT: port,
+    MONGODB_URI: mongoUri,
+    JWT_SECRET: jwtSecret,
+  } = readEnvironment(process.env);
 
   try {
     await mongoose.connect(mongoUri);
@@ -13,16 +17,19 @@ async function startServer() {
     );
   }
 
-  createApp({ connection: mongoose.connection }).listen(port, (error) => {
-    if (error) {
-      console.error(`Could not listen on port ${port}: ${error.message}`);
-      process.exitCode = 1;
-      void mongoose.disconnect();
-      return;
-    }
+  createApp({ connection: mongoose.connection, jwtSecret }).listen(
+    port,
+    (error) => {
+      if (error) {
+        console.error(`Could not listen on port ${port}: ${error.message}`);
+        process.exitCode = 1;
+        void mongoose.disconnect();
+        return;
+      }
 
-    console.log(`API listening on port ${port}`);
-  });
+      console.log(`API listening on port ${port}`);
+    },
+  );
 }
 
 startServer().catch((error: unknown) => {

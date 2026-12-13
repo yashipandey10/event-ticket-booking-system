@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcrypt';
 import request from 'supertest';
 import { createApp } from '../../src/app';
@@ -9,7 +10,10 @@ let app: ReturnType<typeof createApp>;
 
 beforeAll(async () => {
   database = await startTestDatabase();
-  app = createApp({ connection: database.connection });
+  app = createApp({
+    connection: database.connection,
+    jwtSecret: randomBytes(32).toString('hex'),
+  });
 }, 600000);
 
 afterEach(async () => {

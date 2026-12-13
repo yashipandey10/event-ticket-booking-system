@@ -22,10 +22,16 @@ const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
   res.status(500).json({ error: 'Internal server error' });
 };
 
-export function createApp({ connection }: { connection: Connection }) {
+export function createApp({
+  connection,
+  jwtSecret,
+}: {
+  connection: Connection;
+  jwtSecret: string;
+}) {
   const app = express();
   app.use(express.json());
-  app.use('/api/auth', createAuthRouter(getUsers(connection)));
+  app.use('/api/auth', createAuthRouter(getUsers(connection), jwtSecret));
   app.use(handleError);
   return app;
 }
