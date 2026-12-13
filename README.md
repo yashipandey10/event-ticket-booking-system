@@ -1,6 +1,6 @@
 # Event Ticket Booking System
 
-An Incubyte Software Craftsperson Apprentice assessment project for reserving tickets to upcoming events. Registration, login, and server-side access controls are implemented. Event search, booking history, cancellation, and event administration are planned. The web app still renders its initial shell.
+An Incubyte Software Craftsperson Apprentice assessment project for reserving tickets to upcoming events. The backend supports authentication, event management and search, booking history, and cancellation. The web app still renders its initial shell. See the [API contract](docs/api.md) for endpoints, payloads, and errors.
 
 ## Prerequisites
 
@@ -122,7 +122,7 @@ Successful login returns `200`. An incorrect password and an unknown email both 
 }
 ```
 
-Protected routes, when added, will take `Authorization: Bearer <token>`. Middleware reads the current role from MongoDB; missing or invalid authentication returns `401`, and authenticated customers are denied admin access with `403`. There are no public middleware test routes.
+Protected routes take `Authorization: Bearer <token>`. Middleware reads the current role from MongoDB; missing or invalid authentication returns `401`, and authenticated customers are denied admin access with `403`.
 
 ### Provision an administrator
 

@@ -8,6 +8,7 @@ import { HttpError, objectId, parseInput } from '../http/errors';
 import { deleteUnbookedEvent } from './deletion';
 import { getEvents, publicEvent } from './event';
 import { eventDetails, eventSearch, newEvent, seatAddition } from './input';
+import { addSeatsToEvent } from './inventory';
 
 const eventOrder = { startsAt: 1, _id: 1 } as const;
 const bookingInput = z.strictObject({ tickets: z.int().positive() });
@@ -109,21 +110,7 @@ export function createEventsRouter(
   router.post('/:id/add-seats', requireAdmin, async (req, res) => {
     const id = parseInput(objectId, req.params.id);
     const { seats } = parseInput(seatAddition, req.body);
-    const event = await events
-      .findOneAndUpdate(
-        { _id: id, availableSeats: { $lte: Number.MAX_SAFE_INTEGER - seats } },
-        { $inc: { availableSeats: seats } },
-        { returnDocument: 'after' },
-      )
-      .exec();
-    if (!event) {
-      if (!(await events.exists({ _id: id })))
-        throw new HttpError(404, 'Event not found');
-      throw new HttpError(
-        409,
-        'Seat capacity would exceed the supported limit',
-      );
-    }
+    const event = await addSeatsToEvent(connection, id, seats);
     res.json({ event: publicEvent(event) });
   });
 
