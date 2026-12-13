@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import type { Event } from '../api/types';
+import { Link } from 'react-router';
+import type { Booking, Event } from '../api/types';
 import { useResource } from '../api/use-resource';
-import { displayDate, toPaise } from '../shared/format';
+import { BookingPanel } from '../bookings/booking-panel';
+import { inr, toPaise } from '../shared/format';
 import { useClock } from '../shared/use-clock';
-import { Empty, Notice, Panel } from '../ui/feedback';
+import { Empty, Notice } from '../ui/feedback';
 import { Icon } from '../ui/icon';
 import { EventCard } from './event-card';
 
@@ -34,6 +36,7 @@ export function DiscoveryPage() {
   const [validation, setValidation] = useState<FilterError>();
   const [categories, setCategories] = useState<string[]>([]);
   const [selected, setSelected] = useState<Event>();
+  const [booked, setBooked] = useState<Booking>();
   const { data, loading, error, reload } = useResource<{ events: Event[] }>(
     query ? '/events/search' : '/events',
     query,
@@ -205,19 +208,31 @@ export function DiscoveryPage() {
           </button>
         </div>
       </form>
+      {booked && (
+        <Notice kind="success">
+          Booking confirmed: {booked.tickets}{' '}
+          {booked.tickets === 1 ? 'ticket' : 'tickets'} for{' '}
+          {inr(booked.totalPriceMinor)}.{' '}
+          <Link className="inline-link" to="/bookings">
+            View my bookings
+          </Link>
+        </Notice>
+      )}
       {selected && (
-        <Panel title={`Book ${selected.name}`}>
-          <p>
-            {selected.venue} · {displayDate(selected.startsAt)}
-          </p>
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={() => setSelected(undefined)}
-          >
-            Close
-          </button>
-        </Panel>
+        <BookingPanel
+          key={selected.id}
+          event={
+            data?.events.find((event) => event.id === selected.id) ?? selected
+          }
+          now={now}
+          onClose={() => setSelected(undefined)}
+          refresh={reload}
+          onBooked={(booking) => {
+            setBooked(booking);
+            setSelected(undefined);
+            reload();
+          }}
+        />
       )}
       <div className="page-heading">
         <div>

@@ -33,3 +33,9 @@ export function toPaise(text: string) {
 export function displayDate(instant: string) {
   return dateAndTime.format(new Date(instant));
 }
+
+export function wholeNumber(text: string, minimum = 1) {
+  if (!/^\d+$/.test(text)) return undefined;
+  const value = Number(text);
+  return Number.isSafeInteger(value) && value >= minimum ? value : undefined;
+}

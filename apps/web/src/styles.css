@@ -397,6 +397,31 @@
 }
 
 @layer components {
+  .inline-link {
+    text-decoration: underline;
+    font-weight: 700;
+  }
+  .booking-totals {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 1rem;
+  }
+  .booking-totals .field {
+    width: min(100%, 12rem);
+  }
+  .booking-total {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.45rem 0.8rem;
+    min-width: 10rem;
+    border-radius: 0.72rem;
+    background: #f3edfd;
+  }
+  .booking-total output {
+    font-weight: 800;
+    font-size: 1.2rem;
+  }
   .hero {
     position: relative;
     isolation: isolate;

@@ -8,3 +8,17 @@ export type EventDetails = {
 };
 
 export type Event = EventDetails & { id: string; availableSeats: number };
+
+export type Booking = {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  unitPriceMinor: number;
+  totalPriceMinor: number;
+  bookedAt: string;
+  status: 'confirmed' | 'cancelled';
+  cancelledAt?: string;
+};
+
+export type BookingWithEvent = Booking & { event: Event | null };
