@@ -9,14 +9,15 @@ const handleError: ErrorRequestHandler = (error: unknown, _req, res, next) => {
     return;
   }
 
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'type' in error &&
-    error.type === 'entity.parse.failed'
-  ) {
-    res.status(400).json({ error: 'Invalid JSON request body' });
-    return;
+  if (typeof error === 'object' && error !== null && 'type' in error) {
+    if (error.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Invalid JSON request body' });
+      return;
+    }
+    if (error.type === 'entity.too.large') {
+      res.status(413).json({ error: 'Request body is too large' });
+      return;
+    }
   }
 
   res.status(500).json({ error: 'Internal server error' });

@@ -88,7 +88,7 @@ Content-Type: application/json
 {"email":"Demo@Example.test","password":"fixture passphrase"}
 ```
 
-A successful registration returns `201`; malformed input returns `400` and a normalized duplicate returns `409`. A submitted `role` field is rejected.
+A successful registration returns `201`; malformed input returns `400`, a normalized duplicate returns `409`, and an oversized JSON request returns `413`. A submitted `role` field is rejected.
 
 ```json
 {
